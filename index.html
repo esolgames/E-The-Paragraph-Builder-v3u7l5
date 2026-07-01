@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Paragraph Builder - Guided Writing Game</title>
+    
+    <!-- Tailwind CSS for Modern Responsive Layout -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka+One&family=Quicksand:wght@500;600;700;900&display=swap');
+
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background-color: #fef3c7; /* Soft amber warm desk theme */
+            background-image: radial-gradient(#d97706 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+
+        h1, h2, h3, .brand-font, .token-btn {
+            font-family: 'Fredoka One', cursive;
+        }
+
+        /* Lined legal pad notebook styling */
+        .legal-pad {
+            background-color: #fef08a; /* Yellow legal pad color */
+            background-image: linear-gradient(#fef9c3 1.2px, transparent 1.2px);
+            background-size: 100% 32px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05), 0 4px 6px -4px rgba(0, 0, 0, 0.05);
+        }
+
+        /* Red margin line for legal pad */
+        .legal-margin {
+            border-left: 2px solid #f87171;
+        }
+
+        /* Mechanical typewriter sliding animation for completed sentences */
+        .sentence-slide-in {
+            animation: slideIntoPaper 0.8s cubic-bezier(0.25, 0.8, 0.25, 1) forwards;
+        }
+
+        @keyframes slideIntoPaper {
+            0% { opacity: 0; transform: translateY(-25px) scale(1.1); filter: blur(4px); }
+            100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+        }
+
+        /* Speech indicator wave animation */
+        .vocal-bar {
+            animation: vocalWave 1s ease-in-out infinite alternate;
+            animation-play-state: paused;
+        }
+        .vocal-bar:nth-child(2) { animation-delay: 0.15s; }
+        .vocal-bar:nth-child(3) { animation-delay: 0.3s; }
+        .vocal-bar:nth-child(4) { animation-delay: 0.45s; }
+
+        @keyframes vocalWave {
+            0% { height: 4px; }
+            100% { height: 22px; }
+        }
+
+        /* Rubbery error shake */
+        @keyframes errorWobble {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-6px); }
+            40%, 80% { transform: translateX(6px); }
+        }
+        .shake-effect {
+            animation: errorWobble 0.25s ease-in-out;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between pb-6">
+
+    <!-- Top Navigation Header -->
+    <header class="bg-amber-900 border-b border-amber-950 py-3.5 px-4 z-10">
+        <div class="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-white">
+            <div class="flex items-center gap-2">
+                <span class="text-3xl">✍️</span>
+                <div>
+                    <h1 class="text-xl md:text-2xl text-amber-100 tracking-wide">The Paragraph Builder</h1>
+                    <p class="text-xs text-amber-200 font-bold">Unit 7: Shopping & Writing • Guided Paragraph Construction</p>
+                </div>
+            </div>
+
+            <!-- Progression Tracker -->
+            <div class="flex items-center gap-3 bg-amber-950 border border-amber-800 px-4 py-1.5 rounded-full shadow-inner">
+                <span class="text-xs font-black text-amber-400">Letters Completed:</span>
+                <div class="relative w-24 bg-amber-900 h-2.5 rounded-full overflow-hidden">
+                    <div id="progressBar" class="bg-amber-400 h-full w-0 transition-all duration-300"></div>
+                </div>
+                <span id="progressLabel" class="text-xs font-black text-amber-200">0 / 3</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="max-w-5xl mx-auto px-4 py-4 w-full flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+        
+        <!-- LEFT PANEL: clipboard Ruled Legal Pad (5 Columns) -->
+        <section class="lg:col-span-5 flex flex-col">
+            <!-- Clipboard wooden head clamp -->
+            <div class="bg-amber-800 rounded-t-2xl py-3.5 px-6 flex items-center justify-between border-b-4 border-amber-950 shadow-md">
+                <div class="flex gap-2">
+                    <div class="w-3 h-3 rounded-full bg-amber-600"></div>
+                    <div class="w-3 h-3 rounded-full bg-amber-600"></div>
+                </div>
+                <span class="text-xs font-black text-amber-100 uppercase tracking-widest">📋 Financial Advice column</span>
+                <div class="w-16 h-3 bg-amber-950 rounded"></div>
+            </div>
+
+            <!-- Ruled Paper Body -->
+            <div class="legal-pad flex-1 p-6 md:p-8 rounded-b-2xl flex flex-col justify-between relative overflow-hidden min-h-[460px]">
+                
+                <!-- Red margin line -->
+                <div class="absolute left-6 md:left-8 top-0 bottom-0 w-0.5 bg-red-400"></div>
+                
+                <div class="pl-6 md:pl-8 flex-1 flex flex-col gap-8 justify-start">
+                    <!-- Heading -->
+                    <div>
+                        <p id="letterGreetingText" class="text-base md:text-lg font-bold text-slate-800 tracking-wide font-black">Dear Clothes Crazy,</p>
+                        <p id="letterIntroText" class="text-sm font-semibold text-slate-600 italic">I have a few suggestions for you.</p>
+                    </div>
+
+                    <!-- Slide-in target blank lines -->
+                    <div class="flex flex-col gap-8 text-sm md:text-base font-bold text-slate-700 leading-loose">
+                        
+                        <!-- Line 1 -->
+                        <div class="relative min-h-[32px] border-b border-dashed border-slate-350 flex items-center">
+                            <span id="blankLine-1" class="text-slate-400 italic font-semibold text-xs tracking-wide">First suggestion... (Waiting for write)</span>
+                        </div>
+
+                        <!-- Line 2 -->
+                        <div class="relative min-h-[32px] border-b border-dashed border-slate-350 flex items-center">
+                            <span id="blankLine-2" class="text-slate-400 italic font-semibold text-xs tracking-wide">Second suggestion... (Waiting for write)</span>
+                        </div>
+
+                        <!-- Line 3 -->
+                        <div class="relative min-h-[32px] border-b border-dashed border-slate-350 flex items-center">
+                            <span id="blankLine-3" class="text-slate-400 italic font-semibold text-xs tracking-wide">Final suggestion... (Waiting for write)</span>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- Sign-off -->
+                <div class="pl-6 md:pl-8 text-right font-black text-slate-800 pt-6">
+                    <p class="text-sm font-bold text-slate-500 uppercase tracking-widest">Advisor Signature</p>
+                    <p class="brand-font text-lg text-amber-900 mt-1" id="letterSignoffText">Money Man</p>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- RIGHT PANEL: Draft Note & Interactive typing bay (7 Columns) -->
+        <section class="lg:col-span-7 flex flex-col justify-between gap-4">
+            
+            <!-- Active note prompt card -->
+            <div id="notesContainer" class="bg-white p-5 rounded-3xl border border-amber-200 shadow-md flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div class="flex items-center gap-3">
+                    <span class="text-4xl select-none" id="noteIcon">🧥</span>
+                    <div>
+                        <span class="text-[10px] font-black text-amber-600 uppercase tracking-widest block">Scratch Note Clue</span>
+                        <h3 id="noteDescLabel" class="brand-font text-slate-700 text-lg uppercase tracking-wide">Note: buy a black suit</h3>
+                    </div>
+                </div>
+
+                <div class="bg-amber-50 border border-amber-100 rounded-xl px-4 py-2.5 text-center shrink-0">
+                    <span class="text-[9px] font-black text-amber-700 uppercase tracking-widest block">Active Step</span>
+                    <span id="activeStepLabel" class="brand-font text-slate-800 text-base">Step 1 / 3</span>
+                </div>
+            </div>
+
+            <!-- Typing Console Area -->
+            <div id="typingConsoleCard" class="bg-white p-5 rounded-3xl border border-amber-200 shadow-md flex-1 flex flex-col justify-between min-h-[280px]">
+                
+                <div class="flex flex-col gap-4">
+                    <span class="text-xs font-black text-slate-400 uppercase tracking-widest block">Type the complete sentence advice below:</span>
+
+                    <!-- Typing box -->
+                    <div id="inputWrapper" class="relative">
+                        <textarea id="sentenceInputField" rows="3" placeholder="First, why don't you buy..." class="w-full border-2 border-slate-300 focus:border-amber-500 focus:ring-4 focus:ring-amber-500/20 rounded-2xl px-4 py-3 text-sm font-black outline-none text-slate-700 shadow-inner uppercase tracking-wide resize-none" autocomplete="off" autocapitalize="none" spellcheck="false" oninput="handleTypingKeystroke(event)" onkeydown="if(event.key === 'Enter') { event.preventDefault(); submitAdviceSentence(); }"></textarea>
+                        
+                        <button onclick="submitAdviceSentence()" class="absolute right-3 bottom-3 bg-amber-600 hover:bg-amber-700 active:scale-95 text-white font-extrabold px-5 py-2.5 rounded-xl transition-all shadow-md shadow-amber-200 uppercase text-xs">
+                            Verify ➡️
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Slide-out Word Bank Drawer -->
+                <div class="border-t border-slate-100 pt-4 my-2">
+                    <button onclick="toggleWordBank()" class="w-full border-2 border-slate-200 hover:border-slate-300 rounded-2xl py-3 px-4 flex items-center justify-between text-slate-600 font-bold transition-all">
+                        <span class="flex items-center gap-2">💡 <span>Need typing help? Open Word Bank</span></span>
+                        <span id="wordBankChevron" class="text-xs font-semibold transform transition-transform inline-block">▼</span>
+                    </button>
+                    
+                    <!-- Word Bank Drawer panel containing blocks -->
+                    <div id="wordBankDrawer" class="hidden flex flex-wrap gap-2.5 justify-center mt-3 bg-slate-50 border border-slate-200 p-4 rounded-2xl transition-all">
+                        <!-- Dynamic help blocks injected here -->
+                    </div>
+                </div>
+
+                <!-- Supportive Grammar Explanation Panel -->
+                <div id="correctionFeedbackBox" class="hidden bg-red-50 border border-red-200 rounded-2xl p-4 text-center flex flex-col sm:flex-row items-center justify-between gap-3">
+                    <div class="text-left">
+                        <p class="text-red-800 font-bold text-xs uppercase tracking-wider mb-0.5">⚠️ Grammar / Spelling Check</p>
+                        <p id="feedbackTipText" class="text-slate-600 font-semibold text-xs leading-normal">Remember: Use a comma after the transition word (First,) and end with a period!</p>
+                    </div>
+                    <button onclick="applyAutoWriteFallback()" class="bg-blue-100 hover:bg-blue-200 active:scale-95 text-blue-800 text-[10px] font-black px-4 py-2.5 rounded-xl transition-all shadow-sm shrink-0">
+                        🔧 Auto-Write Sentence
+                    </button>
+                </div>
+
+                <!-- Phonic Practice Voice Console -->
+                <div class="w-full flex items-center justify-between border-t border-slate-100 pt-3.5 mt-2">
+                    <button onclick="speakModelSentence()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-4 py-2 rounded-xl text-xs flex items-center gap-2 transition-all">
+                        🔊 Read Clue
+                    </button>
+                    <div class="flex items-center gap-2">
+                        <!-- Sound wave bars -->
+                        <div class="flex items-end gap-1 h-5 justify-center">
+                            <div class="w-0.5 bg-amber-500 rounded-full vocal-bar" style="height: 4px;"></div>
+                            <div class="w-0.5 bg-amber-500 rounded-full vocal-bar" style="height: 12px;"></div>
+                            <div class="w-0.5 bg-amber-500 rounded-full vocal-bar" style="height: 8px;"></div>
+                            <div class="w-0.5 bg-amber-500 rounded-full vocal-bar" style="height: 16px;"></div>
+                        </div>
+                        <select id="tempoSelect" class="bg-slate-100 border border-slate-200 text-slate-600 text-xs font-bold px-2 py-1 rounded outline-none">
+                            <option value="0.7">0.7x (Slow)</option>
+                            <option value="0.85" selected>0.85x</option>
+                            <option value="1.0">1.0x</option>
+                        </select>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+    </main>
+
+    <!-- Success Completion screen modal -->
+    <div id="victoryModal" class="fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-[32px] p-8 max-w-sm w-full text-center shadow-2xl border border-slate-100 transform scale-95 transition-all">
+            <span class="text-7xl">🏆</span>
+            <h3 class="text-3xl text-amber-900 mt-4 mb-2">Advice Letter Complete!</h3>
+            <p class="text-slate-600 font-bold text-base mb-6">You wrote all three advice columns beautifully, managed transition connectors, and completed the paragraph logs!</p>
+            <button onclick="restartLetterBuilder()" class="w-full bg-amber-600 hover:bg-amber-700 text-white font-extrabold py-3.5 px-6 rounded-2xl shadow-lg shadow-amber-200 transition-all active:scale-95 text-lg">Build New Letter</button>
+        </div>
+    </div>
+
+    <!-- Active Gameplay Logic Script -->
+    <script>
+        // Letter paragraphs database (Student Book pages 92-93 and Workbook page 87)
+        const levelsDatabase = [
+            {
+                id: 1,
+                greeting: "Dear Clothes Crazy,",
+                intro: "I have a few suggestions for you.",
+                signoff: "The Money Man",
+                steps: [
+                    {
+                        stepId: 1,
+                        desc: "Note: buy a black suit",
+                        icon: "🧥",
+                        correctText: "First, why don't you buy a black suit?",
+                        tip: "Use the transition word 'First,', followed by 'why don't you' to make a polite suggestion.",
+                        wordBank: ["First, why don't you", "buy a black suit?", "Second, you could", "Finally, you should"],
+                        vocalPrompt: "buy a black suit"
+                    },
+                    {
+                        stepId: 2,
+                        desc: "Note: shop at thrift stores",
+                        icon: "🛍️",
+                        correctText: "Second, you could shop at thrift stores.",
+                        tip: "Use the transition word 'Second,', followed by the helper verb 'you could' to suggest other shops.",
+                        wordBank: ["Second, you could", "shop at thrift stores.", "Third, how about", "Finally, you should"],
+                        vocalPrompt: "shop at thrift stores"
+                    },
+                    {
+                        stepId: 3,
+                        desc: "Note: make a monthly budget",
+                        icon: "📊",
+                        correctText: "Finally, you should make a monthly budget.",
+                        tip: "Use the final transition word 'Finally,', followed by the strong advisory verb 'you should'.",
+                        wordBank: ["Finally, you should", "make a monthly budget.", "First, why don't you", "Second, you could"],
+                        vocalPrompt: "make a monthly budget"
+                    }
+                ]
+            },
+            {
+                id: 2,
+                greeting: "Dear Worried Larry,",
+                intro: "I have a few suggestions for you.",
+                signoff: "The Money Guy",
+                steps: [
+                    {
+                        stepId: 1,
+                        desc: "Note: ask a co-worker for a ride",
+                        icon: "🚗",
+                        correctText: "First, ask a co-worker to give you a ride.",
+                        tip: "Use 'First,' followed directly by the imperative action 'ask a co-worker to give you a ride.'",
+                        wordBank: ["First,", "ask a co-worker to give you a ride.", "Second, you could", "Finally, you should"],
+                        vocalPrompt: "ask a co-worker for a ride"
+                    },
+                    {
+                        stepId: 2,
+                        desc: "Note: drive to work only three times a week",
+                        icon: "🗓️",
+                        correctText: "Second, you could drive to work three times a week.",
+                        tip: "Use 'Second,' followed by 'you could' and the verb 'drive' to build the sentence.",
+                        wordBank: ["Second, you could", "drive to work three times a week.", "Third, how about", "Finally, you should"],
+                        vocalPrompt: "drive to work only three times a week"
+                    },
+                    {
+                        stepId: 3,
+                        desc: "Note: take the bus",
+                        icon: "🚌",
+                        correctText: "Finally, you should take the bus to save money.",
+                        tip: "Use 'Finally,' followed by 'you should' and the action 'take the bus to save money.'",
+                        wordBank: ["Finally, you should", "take the bus to save money.", "First,", "Second, you could"],
+                        vocalPrompt: "take the bus"
+                    }
+                ]
+            },
+            {
+                id: 3,
+                greeting: "Dear Fast-Food Dad,",
+                intro: "I have a few suggestions for you.",
+                signoff: "The Money Man",
+                steps: [
+                    {
+                        stepId: 1,
+                        desc: "Note: cook meals on weekends",
+                        icon: "🍳",
+                        correctText: "First, why don't you cook meals on weekends?",
+                        tip: "Use 'First,' followed by the question 'why don't you cook meals on weekends?'",
+                        wordBank: ["First, why don't you", "cook meals on weekends?", "Second, you could", "Finally, you should"],
+                        vocalPrompt: "cook meals on weekends"
+                    },
+                    {
+                        stepId: 2,
+                        desc: "Note: freeze the meals",
+                        icon: "❄️",
+                        correctText: "Second, you could freeze the meals.",
+                        tip: "Use 'Second,' followed by 'you could' and the action 'freeze the meals.'",
+                        wordBank: ["Second, you could", "freeze the meals.", "Third, how about", "Finally, you should"],
+                        vocalPrompt: "freeze the meals"
+                    },
+                    {
+                        stepId: 3,
+                        desc: "Note: bring lunch from home",
+                        icon: "🍱",
+                        correctText: "Finally, you should bring lunch from home.",
+                        tip: "Use 'Finally,' followed by 'you should' and the action 'bring lunch from home.'",
+                        wordBank: ["Finally, you should", "bring lunch from home.", "First, why don't you", "Second, you could"],
+                        vocalPrompt: "bring lunch from home"
+                    }
+                ]
+            }
+        ];
+
+        let currentLevelIdx = 0;
+        let currentStepIdx = 0;
+        let speechTempo = 0.85;
+
+        // Custom Typewriter Sound Synthesizer (Web Audio API)
+        function playSfx(type) {
+            try {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                if (!AudioContext) return;
+                const ctx = new AudioContext();
+                const now = ctx.currentTime;
+
+                if (type === 'type') {
+                    // Quick high typewriter key click
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(1000 + (Math.random() * 200), now);
+                    gain.gain.setValueAtTime(0.04, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.03);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start();
+                    osc.stop(now + 0.03);
+                } else if (type === 'bell') {
+                    // Typewriter carriage return bell
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.frequency.setValueAtTime(1400, now);
+                    gain.gain.setValueAtTime(0.08, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start();
+                    osc.stop(now + 0.15);
+                } else if (type === 'error') {
+                    // Low error buzz warning
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(140, now);
+                    gain.gain.setValueAtTime(0.12, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start();
+                    osc.stop(now + 0.25);
+                } else if (type === 'complete') {
+                    // Success scale chords
+                    const notes = [523.25, 659.25, 783.99, 1046.50];
+                    notes.forEach((freq, i) => {
+                        const osc = ctx.createOscillator();
+                        const gain = ctx.createGain();
+                        osc.connect(gain);
+                        gain.connect(ctx.destination);
+                        osc.frequency.setValueAtTime(freq, now + (i * 0.08));
+                        gain.gain.setValueAtTime(0.1, now + (i * 0.08));
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + (i * 0.08) + 0.2);
+                        osc.start(now + (i * 0.08));
+                        osc.stop(now + (i * 0.08) + 0.2);
+                    });
+                }
+            } catch (e) {
+                console.warn('Audio context loaded.');
+            }
+        }
+
+        // Initialize Level Screen
+        function initLevel() {
+            const level = levelsDatabase[currentLevelIdx];
+            const step = level.steps[currentStepIdx];
+
+            // Progress tracking
+            const totalSteps = levelsDatabase.reduce((sum, lvl) => sum + lvl.steps.length, 0);
+            let stepsSolved = 0;
+            for (let i = 0; i < currentLevelIdx; i++) {
+                stepsSolved += levelsDatabase[i].steps.length;
+            }
+            stepsSolved += currentStepIdx;
+
+            const percentage = (stepsSolved / totalSteps) * 100;
+            document.getElementById('progressBar').style.width = `${percentage}%`;
+            document.getElementById('progressLabel').textContent = `${currentLevelIdx} / ${levelsDatabase.length}`;
+
+            // Reset labels and values
+            document.getElementById('letterGreetingText').textContent = level.greeting;
+            document.getElementById('letterIntroText').textContent = level.intro;
+            document.getElementById('letterSignoffText').textContent = level.signoff;
+
+            document.getElementById('noteIcon').textContent = step.icon;
+            document.getElementById('noteDescLabel').textContent = step.desc;
+            document.getElementById('activeStepLabel').textContent = `Step ${currentStepIdx + 1} / 3`;
+
+            // Reset input console fields and hide error layers
+            document.getElementById('sentenceInputField').value = '';
+            document.getElementById('correctionFeedbackBox').classList.add('hidden');
+
+            // Draw Word Bank drawer tiles
+            renderWordBankButtons(step.wordBank);
+
+            // Populate the clipboard legal pad with completed and pending slots
+            renderLegalPadProgress(level, step.stepId);
+
+            // Pedagogy: Voice only the raw clue on load so we do not spoil the answer!
+            setTimeout(() => {
+                speakCompletedSentence(step.vocalPrompt);
+            }, 300);
+        }
+
+        // Re-draw legal pad blanks
+        function renderLegalPadProgress(level, currentStepId) {
+            for (let i = 1; i <= 3; i++) {
+                const line = document.getElementById(`blankLine-${i}`);
+                if (i < currentStepId) {
+                    // Already completed sentences are locked and printed in dark blue ink
+                    line.textContent = level.steps[i - 1].correctText;
+                    line.className = "text-blue-800 font-extrabold text-sm md:text-base transition-all";
+                } else if (i === currentStepId) {
+                    // Active line shows blank placeholder
+                    line.textContent = "Typing current suggestion...";
+                    line.className = "text-amber-500 italic font-black text-xs md:text-sm animate-pulse";
+                } else {
+                    // Future lines are blank
+                    line.textContent = `Suggestion ${i}...`;
+                    line.className = "text-slate-400 italic font-semibold text-xs tracking-wide";
+                }
+            }
+        }
+
+        // Render Word Bank drawer tiles
+        function renderWordBankButtons(wordBank) {
+            const container = document.getElementById('wordBankDrawer');
+            container.innerHTML = '';
+
+            // Shuffle pool to maintain real challenge
+            const shuffledBank = [...wordBank].sort(() => Math.random() - 0.5);
+
+            shuffledBank.forEach(word => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = "brand-font px-4 py-2.5 rounded-full bg-white hover:bg-slate-100 text-slate-700 border-2 border-slate-200 hover:border-slate-300 text-xs shadow-sm font-black transition-all duration-200 active:scale-95 uppercase tracking-wide";
+                btn.textContent = word;
+                btn.onclick = () => insertWordBlockFromBank(word);
+                container.appendChild(btn);
+            });
+        }
+
+        // Word Bank tap assist to append to writing field
+        function insertWordBlockFromBank(word) {
+            playSfx('type');
+            const textarea = document.getElementById('sentenceInputField');
+            const trimmedWord = word.trim();
+            const currentVal = textarea.value.trim();
+
+            if (currentVal === '') {
+                textarea.value = trimmedWord;
+            } else {
+                // If appending punctuation, don't add space
+                if (trimmedWord.startsWith('?') || trimmedWord.startsWith('.')) {
+                    textarea.value += trimmedWord;
+                } else {
+                    textarea.value += " " + trimmedWord;
+                }
+            }
+            textarea.focus();
+        }
+
+        // Keystroke typing feedback click
+        function handleTypingKeystroke(e) {
+            playSfx('type');
+        }
+
+        // Evaluate Student typed Advice Sentence submission
+        function submitAdviceSentence() {
+            const level = levelsDatabase[currentLevelIdx];
+            const step = level.steps[currentStepIdx];
+            const textarea = document.getElementById('sentenceInputField');
+            const playerInput = textarea.value.trim();
+
+            if (!playerInput) return;
+
+            // Strict matching sequence checks (ignoring casing, spaces, and punctuation for robust matching)
+            const cleanString = (str) => str.toLowerCase().replace(/[?.,!'’]/g, '').replace(/\s+/g, ' ').trim();
+
+            const normalizedGuess = cleanString(playerInput);
+            const normalizedTarget = cleanString(step.correctText);
+
+            if (normalizedGuess === normalizedTarget) {
+                // SUCCESS STRIKE
+                playSfx('bell');
+
+                // Morph paper blank line to solved
+                const line = document.getElementById(`blankLine-${step.stepId}`);
+                if (line) {
+                    line.textContent = step.correctText;
+                    line.className = "text-blue-800 font-extrabold text-sm md:text-base sentence-slide-in";
+                }
+
+                // Hide helper boxes
+                document.getElementById('correctionFeedbackBox').classList.add('hidden');
+
+                // Read correct sentence verbally
+                setTimeout(() => {
+                    speakCompletedSentence(step.correctText);
+                }, 400);
+
+                // Progress Step up
+                setTimeout(() => {
+                    nextStep();
+                }, 3200);
+
+            } else {
+                // INCORRECT SENTENCE
+                playSfx('error');
+
+                // Wobble typing area
+                const textareaWrapper = document.getElementById('sentenceInputField');
+                textareaWrapper.classList.add('shake-effect', 'border-red-500', 'text-red-500');
+                setTimeout(() => {
+                    textareaWrapper.classList.remove('shake-effect', 'border-red-500', 'text-red-500');
+                }, 500);
+
+                // Open correction help banner showing the correct answer and grammar rules
+                const feedbackText = document.getElementById('feedbackTipText');
+                feedbackText.innerHTML = `Incorrect! The correct sentence is: <span class="text-red-800 font-extrabold text-xs block mt-1">"${step.correctText}"</span><br><span class="text-[10px] block mt-1.5 font-semibold text-slate-500">${step.tip}</span>`;
+                document.getElementById('correctionFeedbackBox').classList.remove('hidden');
+
+                // Voice completed correct sentence verbally
+                speakCompletedSentence(`No, the correct sentence is: ${step.correctText}`);
+
+                textarea.focus();
+                textarea.select();
+            }
+        }
+
+        // Apply fallback correction directly
+        function applyAutoWriteFallback() {
+            const level = levelsDatabase[currentLevelIdx];
+            const step = level.steps[currentStepIdx];
+            const textarea = document.getElementById('sentenceInputField');
+
+            // Auto-type correct sentence
+            textarea.value = step.correctText;
+            
+            // Trigger check sequence
+            submitAdviceSentence();
+        }
+
+        // TTS Vocal Synthesis
+        function speakCompletedSentence(text) {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'en-US';
+                
+                // Pull adjustable speed rate controller
+                const rateEl = document.getElementById('tempoSelect');
+                const rate = rateEl ? parseFloat(rateEl.value) : speechTempo;
+                utterance.rate = rate;
+
+                // Animate voice tracking indicators
+                const bars = document.querySelectorAll('.vocal-bar');
+                bars.forEach(b => b.style.animationPlayState = 'running');
+
+                utterance.onend = () => {
+                    bars.forEach(b => b.style.animationPlayState = 'paused');
+                };
+                utterance.onerror = () => {
+                    bars.forEach(b => b.style.animationPlayState = 'paused');
+                };
+
+                window.speechSynthesis.speak(utterance);
+            }
+        }
+
+        function speakModelSentence() {
+            const level = levelsDatabase[currentLevelIdx];
+            const step = level.steps[currentStepIdx];
+            if (step) {
+                // Speak only the trigger vocal prompt to prevent spoiling the answer before a try
+                speakCompletedSentence(step.vocalPrompt);
+            }
+        }
+
+        // Toggle Word Bank drawer visibility
+        function toggleWordBank() {
+            const drawer = document.getElementById('wordBankDrawer');
+            const chevron = document.getElementById('wordBankChevron');
+            const isOpen = !drawer.classList.contains('hidden');
+
+            if (isOpen) {
+                drawer.classList.add('hidden');
+                chevron.style.transform = 'rotate(0deg)';
+            } else {
+                drawer.classList.remove('hidden');
+                chevron.style.transform = 'rotate(180deg)';
+            }
+        }
+
+        // Adjust speaking rate
+        function adjustVocalRate(val) {
+            speechTempo = parseFloat(val);
+        }
+
+        // Level flow management
+        function nextStep() {
+            const level = levelsDatabase[currentLevelIdx];
+            currentStepIdx++;
+
+            if (currentStepIdx < level.steps.length) {
+                initLevel();
+            } else {
+                // Level complete
+                currentLevelIdx++;
+                currentStepIdx = 0;
+
+                if (currentLevelIdx < levelsDatabase.length) {
+                    playSfx('complete');
+                    initLevel();
+                } else {
+                    // Full completion
+                    playSfx('complete');
+                    document.getElementById('progressBar').style.width = '100%';
+                    document.getElementById('progressLabel').textContent = `3 / 3 Letters Complete!`;
+
+                    setTimeout(() => {
+                        document.getElementById('victoryModal').classList.remove('hidden');
+                    }, 500);
+                }
+            }
+        }
+
+        // Reset Round
+        function restartLetterBuilder() {
+            currentLevelIdx = 0;
+            currentStepIdx = 0;
+            document.getElementById('victoryModal').classList.add('hidden');
+            initLevel();
+        }
+
+        // Self-contained iframe bootstrap safety
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initLevel);
+        } else {
+            initLevel();
+        }
+    </script>
+</body>
+</html>
